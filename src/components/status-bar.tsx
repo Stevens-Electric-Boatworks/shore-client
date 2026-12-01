@@ -38,6 +38,7 @@ export const StatusBar = () => {
 
   const isError = alarms.filter((e) => e.type === "ERROR").length > 0;
 
+  const dark_green = "from-purple-200 to-purple-500 text-black";
   const green = "from-lime-200 to-lime-500 text-black";
   const blue = "from-blue-300 to-indigo-600 text-white border-black";
   const red = "from-red-300 to-red-600 text-white border-black";
@@ -71,6 +72,20 @@ export const StatusBar = () => {
     if (can_bus_state == 2) return "CAN BUS TEST";
 
     return "CAN BUS UNAVAIL";
+  };
+
+  const which_boat_color = () => {
+    if (isConnecting || isFailed || latestTimeDelta > 5000) return grey;
+    if (data.get("boat_type")?.value === "unmanned") return dark_green;
+    if (data.get("boat_type")?.value === "manned") return dark_green;
+    return red;
+  };
+
+  const which_boat_state = () => {
+    if (isConnecting || isFailed || latestTimeDelta > 5000) return "OFFLINE";
+    if (data.get("boat_type")?.value === "unmanned") return "UNMANNED BOAT";
+    if (data.get("boat_type")?.value === "manned") return "MANNED BOAT";
+    return "UNKNOWN BOAT";
   };
 
   const connectionText = () => {
@@ -112,18 +127,21 @@ export const StatusBar = () => {
       </div>
 
       <div className="flex flex-1/2 justify-center gap-2">
-        <div className={`bg-gradient-to-b px-2 border-x ${can_bus_color()}`}>
+        <div className={`bg-linear-to-b px-2 border-x ${which_boat_color()}`}>
+          <p className="">{which_boat_state()}</p>
+        </div>
+        <div className={`bg-linear-to-b px-2 border-x ${can_bus_color()}`}>
           <p className="">{can_connection_state()}</p>
         </div>
 
         <div
-          className={`border-black px-2 border-x bg-gradient-to-b ${systemStatusColor()}`}
+          className={`border-black px-2 border-x bg-linear-to-b ${systemStatusColor()}`}
         >
           <p>{systemStatus()}</p>
         </div>
 
         <div
-          className={`px-2 border-x bg-gradient-to-b  border-black ${connectionColor()}`}
+          className={`px-2 border-x bg-linear-to-b  border-black ${connectionColor()}`}
         >
           <p>
             {connectionText()}{" "}
@@ -135,7 +153,7 @@ export const StatusBar = () => {
       </div>
 
       <div className="flex justify-end">
-        <div className={`border-x px-2 bg-gradient-to-b ${timeColor()}`}>
+        <div className={`border-x px-2 bg-linear-to-b ${timeColor()}`}>
           <p suppressHydrationWarning>{timeString()}</p>
         </div>
       </div>
