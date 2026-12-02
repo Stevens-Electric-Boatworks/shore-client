@@ -8,10 +8,12 @@ import { useEffect } from "react";
 import { useLoopingSound } from "@/hooks/use-looping-sound";
 import { useModal } from "@/hooks/use-modal";
 import { useSettingsStore } from "@/settings-store";
+import { useAuth } from "./contexts/AuthContext";
 
 export const ButtonsBar = () => {
   const router = useRouter();
   const alarms = useStore((s) => s.alarms);
+  const { user } = useAuth();
 
   const audioEnabled = useSettingsStore(
     (s) => s.settings.get("audio.enabled") as boolean,
@@ -24,7 +26,8 @@ export const ButtonsBar = () => {
 
   const { onOpen } = useModal();
 
-  usePlatformSpecificKeybind("m", () => router.push("/"));
+  usePlatformSpecificKeybind("m", () => router.push("/manned"));
+  usePlatformSpecificKeybind("u", () => router.push("/unmanned"));
   usePlatformSpecificKeybind("a", () => router.push("/alarms"));
   usePlatformSpecificKeybind("d", () => router.push("/diag"));
 
@@ -48,8 +51,11 @@ export const ButtonsBar = () => {
 
   return (
     <div className="flex gap-2 p-2 bg-gradient-to-b from-zinc-100 to-zinc-300 border-t relative items-center">
-      <NavButton onClick={() => router.push("/")}>
-        <u>M</u>AIN
+      <NavButton onClick={() => router.push("/manned")}>
+        <u>M</u>ANNED
+      </NavButton>
+      <NavButton onClick={() => router.push("/unmanned")}>
+        <u>U</u>NMANNED
       </NavButton>
       <button
         onClick={() => router.push("/alarms")}
@@ -69,6 +75,9 @@ export const ButtonsBar = () => {
         <u>D</u>IAGNOSTIC
       </NavButton>
       <NavButton onClick={() => router.push("/data")}>DATA</NavButton>
+      {user?.role === "ADMIN" && (
+        <NavButton onClick={() => router.push("/access")}>ACCESS</NavButton>
+      )}
       <div className="ml-auto flex gap-2">
         <NavButton onClick={() => onOpen("settings")}>SETTINGS</NavButton>
         <NavButton>HELP</NavButton>

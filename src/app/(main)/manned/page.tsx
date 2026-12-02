@@ -13,7 +13,16 @@ import { MotorCurrentLimit } from "@/components/motor-current-limit";
 
 export default function Home() {
   const data = useStore((s) => s.data);
-
+  if(data.get("boat_type")?.value === "unmanned") {
+    return (
+    <div className="flex flex-col w-full h-full items-center justify-center">
+      <div className="bg-red-200 border p-2">
+        <p className="font-bold text-2xl items-center">Wrong Boat Selected</p>
+        <h2>The connected boat is the <b>UNMANNED</b> boat</h2>
+      </div>
+    </div>
+  );
+  }
   return (
     <div className="flex gap-2 justify-center items-center h-full">
       <div className="border bg-white flex flex-col gap-4 p-2">

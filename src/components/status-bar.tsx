@@ -1,35 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clearInterval } from "timers";
 import { useStore } from "@/store";
+import { useAuth } from "./contexts/AuthContext";
+import { UsernameStatusBar } from "./username-status-bar";
+import { StatusBarConnectionStatus } from "./status-bar-connection";
 
 export const StatusBar = () => {
   const { alarms, ws, latencies, can_bus_state, data } = useStore();
 
-  const [isFailed, setIsFailed] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(true);
-
-  useEffect(() => {
-    if (ws) {
-      setIsConnecting(ws.readyState === WebSocket.OPEN);
-
-      ws.addEventListener("open", () => {
-        setIsFailed(false);
-        setIsConnecting(false);
-      });
-
-      ws.addEventListener("error", () => {
-        setIsFailed(false);
-        setIsConnecting(true);
-      });
-
-      ws.addEventListener("close", () => {
-        setIsFailed(false);
-        setIsConnecting(true);
-      });
-    }
-  }, [ws]);
+  const isConnecting = ws?.readyState === WebSocket.CONNECTING;
+  const isConnected = ws?.readyState === WebSocket.OPEN;
+  const isFailed = !isConnected && !isConnecting;
 
   useEffect(() => {
     const handle = setInterval(() => {});
@@ -38,6 +20,7 @@ export const StatusBar = () => {
 
   const isError = alarms.filter((e) => e.type === "ERROR").length > 0;
 
+  const dark_green = "from-purple-200 to-purple-500 text-black";
   const green = "from-lime-200 to-lime-500 text-black";
   const blue = "from-blue-300 to-indigo-600 text-white border-black";
   const red = "from-red-300 to-red-600 text-white border-black";
@@ -46,14 +29,6 @@ export const StatusBar = () => {
 
   const latestTimeDelta =
     Date.now() - (data.get("boat_time")?.timestamp.getTime() || 0);
-
-  const connectionColor = () => {
-    if (isFailed) return red;
-    if (isConnecting) return yellow;
-    if ((latencies[0]?.value || 0) > 1000) return yellow;
-
-    return green;
-  };
 
   const can_bus_color = () => {
     if (isConnecting || isFailed || latestTimeDelta > 5000) return grey;
@@ -73,10 +48,18 @@ export const StatusBar = () => {
     return "CAN BUS UNAVAIL";
   };
 
-  const connectionText = () => {
-    if (isConnecting) return "CONNECTING";
-    if (isFailed) return "CONNECTION ERR";
-    return "CONNECTION OK";
+  const which_boat_color = () => {
+    if (isConnecting || isFailed || latestTimeDelta > 5000) return grey;
+    if (data.get("boat_type")?.value === "unmanned") return dark_green;
+    if (data.get("boat_type")?.value === "manned") return dark_green;
+    return red;
+  };
+
+  const which_boat_state = () => {
+    if (isConnecting || isFailed || latestTimeDelta > 5000) return "OFFLINE";
+    if (data.get("boat_type")?.value === "unmanned") return "UNMANNED BOAT";
+    if (data.get("boat_type")?.value === "manned") return "MANNED BOAT";
+    return "UNKNOWN BOAT";
   };
 
   const systemStatus = () => {
@@ -108,34 +91,28 @@ export const StatusBar = () => {
   return (
     <div className="text-sm md:text-base flex px-2 border-b-1 shadow-md bg-gradient-to-b from-blue-100 to-blue-300">
       <div className="lg:flex hidden">
-        <p>SIT Electric Boatworks</p>
+        <UsernameStatusBar />
       </div>
 
       <div className="flex flex-1/2 justify-center gap-2">
-        <div className={`bg-gradient-to-b px-2 border-x ${can_bus_color()}`}>
+        <div className={`bg-linear-to-b px-2 border-x ${which_boat_color()}`}>
+          <p className="">{which_boat_state()}</p>
+        </div>
+        <div className={`bg-linear-to-b px-2 border-x ${can_bus_color()}`}>
           <p className="">{can_connection_state()}</p>
         </div>
 
         <div
-          className={`border-black px-2 border-x bg-gradient-to-b ${systemStatusColor()}`}
+          className={`border-black px-2 border-x bg-linear-to-b ${systemStatusColor()}`}
         >
           <p>{systemStatus()}</p>
         </div>
 
-        <div
-          className={`px-2 border-x bg-gradient-to-b  border-black ${connectionColor()}`}
-        >
-          <p>
-            {connectionText()}{" "}
-            {!isConnecting && !isFailed && latencies[0]
-              ? `[${latencies[0].value} ms]`
-              : ""}
-          </p>
-        </div>
+        <StatusBarConnectionStatus />
       </div>
 
       <div className="flex justify-end">
-        <div className={`border-x px-2 bg-gradient-to-b ${timeColor()}`}>
+        <div className={`border-x px-2 bg-linear-to-b ${timeColor()}`}>
           <p suppressHydrationWarning>{timeString()}</p>
         </div>
       </div>
