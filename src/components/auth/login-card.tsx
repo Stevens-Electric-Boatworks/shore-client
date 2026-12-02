@@ -49,7 +49,7 @@ export const LoginCard = () => {
         setError(res.data.error);
         return;
       }
-      setError("An unknown error has occurred. Try again.");
+      setError("An unknown error has occurred. Try again. " + err);
     }
   };
 

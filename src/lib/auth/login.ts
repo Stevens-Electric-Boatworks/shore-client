@@ -22,7 +22,6 @@ const login = async (username: string, password: string) => {
         baseURL: AUTH_CONFIG.apiUrl,
       },
     );
-
     if (res.data.accessToken) {
       tokenStorage.setAccessToken(res.data.accessToken);
       tokenStorage.setRefreshToken(res.data.refreshToken);
