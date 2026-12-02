@@ -1,35 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clearInterval } from "timers";
 import { useStore } from "@/store";
+import { useAuth } from "./contexts/AuthContext";
+import { UsernameStatusBar } from "./username-status-bar";
+import { StatusBarConnectionStatus } from "./status-bar-connection";
 
 export const StatusBar = () => {
   const { alarms, ws, latencies, can_bus_state, data } = useStore();
 
-  const [isFailed, setIsFailed] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(true);
-
-  useEffect(() => {
-    if (ws) {
-      setIsConnecting(ws.readyState === WebSocket.OPEN);
-
-      ws.addEventListener("open", () => {
-        setIsFailed(false);
-        setIsConnecting(false);
-      });
-
-      ws.addEventListener("error", () => {
-        setIsFailed(false);
-        setIsConnecting(true);
-      });
-
-      ws.addEventListener("close", () => {
-        setIsFailed(false);
-        setIsConnecting(true);
-      });
-    }
-  }, [ws]);
+  const isConnecting = ws?.readyState === WebSocket.CONNECTING;
+  const isConnected = ws?.readyState === WebSocket.OPEN;
+  const isFailed = !isConnected && !isConnecting;
 
   useEffect(() => {
     const handle = setInterval(() => {});
@@ -47,14 +29,6 @@ export const StatusBar = () => {
 
   const latestTimeDelta =
     Date.now() - (data.get("boat_time")?.timestamp.getTime() || 0);
-
-  const connectionColor = () => {
-    if (isFailed) return red;
-    if (isConnecting) return yellow;
-    if ((latencies[0]?.value || 0) > 1000) return yellow;
-
-    return green;
-  };
 
   const can_bus_color = () => {
     if (isConnecting || isFailed || latestTimeDelta > 5000) return grey;
@@ -88,12 +62,6 @@ export const StatusBar = () => {
     return "UNKNOWN BOAT";
   };
 
-  const connectionText = () => {
-    if (isConnecting) return "CONNECTING";
-    if (isFailed) return "CONNECTION ERR";
-    return "CONNECTION OK";
-  };
-
   const systemStatus = () => {
     if (can_bus_state < 0 || latestTimeDelta > 5000) return "SYSTEMS UNAVAIL";
     if (isError) return "ACTIVE ALARMS";
@@ -123,7 +91,7 @@ export const StatusBar = () => {
   return (
     <div className="text-sm md:text-base flex px-2 border-b-1 shadow-md bg-gradient-to-b from-blue-100 to-blue-300">
       <div className="lg:flex hidden">
-        <p>SIT Electric Boatworks</p>
+        <UsernameStatusBar />
       </div>
 
       <div className="flex flex-1/2 justify-center gap-2">
@@ -140,16 +108,7 @@ export const StatusBar = () => {
           <p>{systemStatus()}</p>
         </div>
 
-        <div
-          className={`px-2 border-x bg-linear-to-b  border-black ${connectionColor()}`}
-        >
-          <p>
-            {connectionText()}{" "}
-            {!isConnecting && !isFailed && latencies[0]
-              ? `[${latencies[0].value} ms]`
-              : ""}
-          </p>
-        </div>
+        <StatusBarConnectionStatus />
       </div>
 
       <div className="flex justify-end">
