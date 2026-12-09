@@ -10,6 +10,9 @@ import { MotorState } from "@/components/motor-state";
 import { CellBars } from "@/components/ui/cell-bars";
 import { Mode, OperationMode } from "@/components/gnss-status";
 import { MotorCurrentLimit } from "@/components/motor-current-limit";
+import AttitudeIndicator from "@/components/ui/attitute-inidicator";
+import SpeedTape from "@/components/ui/speed-tape";
+import YawTape from "@/components/ui/yaw-tape";
 
 export default function Home() {
   const data = useStore((s) => s.data);
@@ -26,98 +29,20 @@ export default function Home() {
   }
   return (
     <div className="flex gap-2 justify-center items-center h-full">
-      <div className="border bg-white flex flex-col gap-4 p-2">
-        <div className="flex gap-4">
-          <div className="flex flex-col items-center">
-            <p className="font-bold text-2xl">INVTR STAR</p>
-            <Gauge
-              size={150}
-              label="INVTR TEMP"
-              data={data.get("motor_a.temp")}
-              danger={80}
-            />
-            <Gauge
-              size={150}
-              label="CURRENT"
-              data={data.get("motor_a.current")}
-              high={250}
-            />
-            <Gauge
-              size={150}
-              label="TORQUE"
-              data={data.get("motor_a.torque")}
-            />
-            <NumberGauge
-              data={data.get("motor_a.voltage")}
-              label="VOLTAGE"
-              suffix="V"
-              size={150}
-              precision={1}
-            />
-           <div className="div w-full flex flex-col gap-2">
-              <MotorState data={data.get("motor_a.enabled")} />
-              <MotorCurrentLimit is_limited={data.get("motor_a.current_limited")} limit_reason={data.get("motor_a.current_limit_reason")} />
-            </div>
+      <div className="flex flex-col p-2 gap-2 border items-center bg-white">
+        <div className="flex flex-row w-full">
+          <SpeedTape
+          speed={data.get("gps.speed")?.value}/>
+           <AttitudeIndicator
+           pitch={-data.get("imu.pitch")?.value}
+           roll={data.get("imu.roll")?.value}
+           size={280}
+           />
+        </div>
+        <YawTape heading={data.get("imu.yaw")?.value}></YawTape>
+        <div className="flex items-center gap-2 w-full">
+            <Map></Map>
           </div>
-          <LinearGauge
-            label="THR %"
-            direction="vertical"
-            data={data.get("motors.throttle")}
-            thickness={30}
-          />
-          <LinearGauge
-            label="RPM"
-            direction="vertical"
-            thickness={30}
-            dangerHigh={4000}
-            high={6000}
-            data={data.get("motors.rpm")}
-          />
-          <div className="flex flex-col items-center">
-            <p className="font-bold text-2xl">INVTR PORT</p>
-            <Gauge
-              size={150}
-              label="TEMP"
-              data={data.get("motor_b.temp")}
-              danger={80}
-            />
-            <Gauge
-              size={150}
-              label="CURRENT"
-              data={data.get("motor_b.current")}
-              high={250}
-            />
-            <Gauge
-              size={150}
-              label="TORQUE"
-              data={data.get("motor_b.torque")}
-            />
-            <NumberGauge
-              size={150}
-              data={data.get("motor_b.voltage")}
-              precision={1}
-            />
-            <div className="div w-full flex flex-col gap-2">
-              <MotorState data={data.get("motor_b.enabled")} />
-              <MotorCurrentLimit is_limited={data.get("motor_b.current_limited")} limit_reason={data.get("motor_b.current_limit_reason")} />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-col p-2 gap-2 border bg-white">
-        <div className="flex gap-2">
-          <Gauge
-            data={data.get("speed")}
-            label="SPEED"
-            suffix="kts"
-            staleDelay={4000}
-            precision={1}
-          />
-          <HeadingIndicator data={data.get("heading")} />
-        </div>
-        <div>
-          <Map />
-        </div>
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex p-2 gap-2 border bg-white items-center">

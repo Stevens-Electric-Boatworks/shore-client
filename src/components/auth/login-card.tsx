@@ -58,7 +58,7 @@ export const LoginCard = () => {
 
   return (
     <div className="border bg-white w-80">
-      <div className="border-b bg-gradient-to-b from-zinc-100 to-zinc-300 px-2">
+      <div className="border-b bg-linear-to-b from-zinc-100 to-zinc-300 px-2">
         <p>Log In</p>
       </div>
       <div className="flex flex-col gap-2 p-2">
