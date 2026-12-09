@@ -10,7 +10,7 @@ import { MotorState } from "@/components/motor-state";
 import { CellBars } from "@/components/ui/cell-bars";
 import { Mode, OperationMode } from "@/components/gnss-status";
 import { MotorCurrentLimit } from "@/components/motor-current-limit";
-import AttitudeIndicator from "@/components/ui/attitute-inidicator";
+import AttitudeIndicator from "@/components/ui/attitute-indicator";
 import SpeedTape from "@/components/ui/speed-tape";
 import YawTape from "@/components/ui/yaw-tape";
 
@@ -36,7 +36,7 @@ export default function Home() {
            <AttitudeIndicator
            pitch={-data.get("imu.pitch")?.value}
            roll={data.get("imu.roll")?.value}
-           size={280}
+           size={300}
            />
         </div>
         <YawTape heading={data.get("imu.yaw")?.value}></YawTape>
